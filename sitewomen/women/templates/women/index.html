@@ -1,34 +1,25 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{{ title}}</title>
-    </head>
-    <body>
-        <ul>
-            <li><a href="{% url "home" %}">Home page</a></li>
-            {% for menu_item in menu %}
-            {% if not forloop.last %}<li>{% else %}<li class="last">{% endif %}
-                <a href="{% url menu_item.url_name %}">{{ menu_item.title }}</a>
-            </li>
-            {% endfor %}
-        </ul>
+{% extends "base.html" %}
 
-        <h1>{{ title }}</h1>
+{% block content %}
+<h1>{{ title }}</h1>
 
-        <ul>
-            {% for post in posts %}
-            {% if post.is_published %}
-            <li>
-                <h2>{{ post.title }}</h2>
-                <p>{{ post.content }}</p>
-                <p><a href="{% url "post" post.id %}">Read</a></p>
-                {% if not forloop.last %}
-                <hr>
-                {% endif %}
-            </li>
-            {% endif %}
-            {% endfor %}
-        </ul>
-    </body>
-</html>
+{% include "women/includes/nav.html" only with title2="TEST TITLE"%}
+
+<ul>
+    {% for post in posts %}
+    {% if post.is_published %}
+    <li>
+        <h2>{{ post.title }}</h2>
+        <p>{{ post.content }}</p>
+        <p><a href="{% url "post" post.id %}">Read</a></p>
+        {% if not forloop.last %}
+        <hr>
+        {% endif %}
+    </li>
+    {% endif %}
+    {% endfor %}
+</ul>
+
+{% include "women/includes/nav.html" %}
+
+{% endblock %}
