@@ -1,22 +1,17 @@
-from django.shortcuts import render, redirect
-from django.http import (
-    HttpResponse,
-    HttpResponseNotFound,
-    Http404,
-    HttpResponseRedirect,
-    HttpResponsePermanentRedirect,
-)
-from django.urls import reverse
-from django.template.loader import render_to_string
-from django.template.defaultfilters import slugify
+from django.shortcuts import render
+from django.http import HttpResponse, HttpResponseNotFound
 
 
-MENU = ["About", "Add Article", "Contact Us", "Log In"]
+MENU = [{'title': "About", 'url_name': 'about'},
+        {'title': "Add an article", 'url_name': 'add_page'},
+        {'title': "Feedback", 'url_name': 'contact'},
+        {'title': "Log in", 'url_name': 'login'}
+]
 
 data_db = [
-    {'id': 1, 'title': 'Анджелина Джоли', 'content': 'Биография Анджелины Джоли', 'is_published': True},
-    {'id': 2, 'title': 'Марго Робби', 'content': 'Биография Марго Робби', 'is_published': False},
-    {'id': 3, 'title': 'Джулия Робертс', 'content': 'Биография Джулия Робертс', 'is_published': True},
+    {'id': 1, 'title': 'Angelina Jolie', 'content': 'Biography of Angelina Jolie', 'is_published': True},
+    {'id': 2, 'title': 'Margot Robbie', 'content': 'Biography of Margot Robbie', 'is_published': False},
+    {'id': 3, 'title': 'Julia Roberts', 'content': 'Biography of Julia Roberts', 'is_published': True},
 ]
 
 
@@ -34,31 +29,20 @@ def about(request):
     return render(request, "women/about.html", data)
 
 
-def categories(request, cat_id):
-    return HttpResponse(f"<h1>Posts by categories</h1><p>id: {cat_id}</p>")
+def show_post(request, post_id):
+    return HttpResponse(f"Article with ID = {post_id}")
 
 
-def categories_by_slug(request, cat_slug):
-    if request.GET:
-        print(request.GET)
-    return HttpResponse(f"<h1>Posts by categories</h1><p>slug: {cat_slug}</p>")
+def addpage(request):
+    return HttpResponse("Add an article")
 
 
-def archive(request, year):
-    """
-    301 - page permanently moved to a new URL.
-    302 - page temporarily moved to a new URL.
-    """
-    if year > 2025:
-        # return redirect("/")  # To the home page, using code 302
-        # return redirect("/", permanent=True)  # code 301
-        # return redirect("home")  # to the home page, using name="name" in urls.py
-        url = reverse("cats", args=("music",))
-        # return redirect(url)  # .../cats/music
-        # return HttpResponseRedirect('home')  # code 302
-        return HttpResponsePermanentRedirect("home")  # code 301
+def contact(request):
+    return HttpResponse("Contact us")
 
-    return HttpResponse(f"<h1>Archive by years</h1><p>year: {year}</p>")
+
+def login(request):
+    return HttpResponse("Log In")
 
 
 def page_not_found(request, exception):
