@@ -10,14 +10,33 @@ from django.urls import reverse
 from django.template.loader import render_to_string
 
 
+MENU = ["About", "Add Article", "Contact Us", "Log In"]
+
+
+class MyClass:
+    def __init__(self, a, b):
+        self.a = a
+        self.b = b
+
+
 def index(request):  # request - HttpRequest
     # t = render_to_string("women/index.html")
     # return HttpResponse(t)
-    return render(request, "women/index.html")
+    data = {
+        "title": "Home Page",
+        "menu": MENU,
+        "float": 28.56,
+        "lst": [1, 2, "abc", True],
+        "set": {1, 2, 3, 2, 5},
+        "dict": {"key_1": "value_1", "key_2": "value_2"},
+        "obj": MyClass(10, 20),
+    }
+    return render(request, "women/index.html", context=data)
 
 
 def about(request):
-    return render(request, "women/about.html")
+    data = {"title": "About", "menu": MENU}
+    return render(request, "women/about.html", data)
 
 
 def categories(request, cat_id):
