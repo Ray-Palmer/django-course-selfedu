@@ -2,16 +2,33 @@ from django.shortcuts import render
 from django.http import HttpResponse, HttpResponseNotFound
 
 
-MENU = [{'title': "About", 'url_name': 'about'},
-        {'title': "Add an article", 'url_name': 'add_page'},
-        {'title': "Feedback", 'url_name': 'contact'},
-        {'title': "Log in", 'url_name': 'login'}
+MENU = [
+    {"title": "About", "url_name": "about"},
+    {"title": "Add an article", "url_name": "add_page"},
+    {"title": "Feedback", "url_name": "contact"},
+    {"title": "Log in", "url_name": "login"},
 ]
 
 data_db = [
-    {'id': 1, 'title': 'Angelina Jolie', 'content': 'Biography of Angelina Jolie', 'is_published': True},
-    {'id': 2, 'title': 'Margot Robbie', 'content': 'Biography of Margot Robbie', 'is_published': False},
-    {'id': 3, 'title': 'Julia Roberts', 'content': 'Biography of Julia Roberts', 'is_published': True},
+    {
+        "id": 1,
+        "title": "Angelina Jolie",
+        "content": """<h1>Angelina Jolie</h1> (formerly Jolie Pitt) was born on June 4, 1975, in Los Angeles, California. She is an American film, television, and voice actress, film director, screenwriter, producer, model, and UN Goodwill Ambassador.
+                    She is an Academy Award winner, three-time Golden Globe winner (the first actress in history to win the award three years in a row), and two-time Screen Actors Guild Award winner.""",
+        "is_published": True,
+    },
+    {
+        "id": 2,
+        "title": "Margot Robbie",
+        "content": "Biography of Margot Robbie",
+        "is_published": False,
+    },
+    {
+        "id": 3,
+        "title": "Julia Roberts",
+        "content": "Biography of Julia Roberts",
+        "is_published": True,
+    },
 ]
 
 
