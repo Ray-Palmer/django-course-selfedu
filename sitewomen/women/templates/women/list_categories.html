@@ -1,0 +1,7 @@
+{% for cur_category in categories %}
+    {% if cur_category.id == selected_category_id %}
+    <li class="selected">{{ cur_category.name }}</li>
+    {% else %}
+    <li><a href="{% url 'category' cur_category.id %}">{{ cur_category.name }}</a></li>
+    {% endif %}
+{% endfor %}

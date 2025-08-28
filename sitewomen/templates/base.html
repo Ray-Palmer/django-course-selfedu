@@ -1,4 +1,5 @@
 {% load static %}
+{% load women_tags %}
 
 <!DOCTYPE html>
 <html>
@@ -30,11 +31,22 @@
 <tr>
 <!-- Sidebar on the left -->
 	<td valign="top" class="left-chapters">
-	<ul id="leftchapters">
+	<ul id="leftchapters">		
+		<!-- Example of simple_tag -->
+		{% comment %} {% getcats as categories %}
 		<li class="selected">All categories</li>
-		<li><a href="#">Actresses</a></li>
-		<li><a href="#">Singers</a></li>
-		<li><a href="#">Athletes</a></li>
+		{% for cur_category in categories %}
+		<li><a href="{% url 'category' cur_category.id %}">{{ cur_category.name }}</a></li>
+		{% endfor %} {% endcomment %}
+		
+		<!-- Example of inclusion_tag -->
+		{% if selected_category_id == 0 or selected_category_id is None %}
+		<li class="selected">All categories</li>
+		{% else %}
+	    <li><a href="{% url 'home' %}">All categories</a></li>
+		{% endif %}
+		{% show_categories selected_category_id %}
+
 		<li class="share">
 		<p>Our channel</p>
 		<a class="share-yt" href="https://www.youtube.com/" target="_blank" rel="nofollow"></a>

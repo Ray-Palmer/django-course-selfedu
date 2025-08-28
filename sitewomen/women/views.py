@@ -31,12 +31,19 @@ data_db = [
     },
 ]
 
+cats_db = [
+    {"id": 1, "name": "Actresses"},
+    {"id": 2, "name": "Singers"},
+    {"id": 3, "name": "Athletes"},
+]
+
 
 def index(request):  # request - HttpRequest
     data = {
         "title": "Home Page",
         "menu": MENU,
         "posts": data_db,
+        "selected_category": 0,
     }
     return render(request, "women/index.html", context=data)
 
@@ -60,6 +67,16 @@ def contact(request):
 
 def login(request):
     return HttpResponse("Log In")
+
+
+def show_category(request, cat_id):
+    data = {
+        "title": "Display by categories",
+        "menu": MENU,
+        "posts": data_db,
+        "selected_category_id": cat_id,
+    }
+    return render(request, "women/index.html", context=data)
 
 
 def page_not_found(request, exception):
