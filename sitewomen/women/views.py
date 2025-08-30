@@ -1,5 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, HttpResponseNotFound
+from .models import Women
 
 
 MENU = [
@@ -39,10 +40,11 @@ cats_db = [
 
 
 def index(request):  # request - HttpRequest
+    posts = Women.objects.filter(is_published=1)
     data = {
         "title": "Home Page",
         "menu": MENU,
-        "posts": data_db,
+        "posts": posts,
         "selected_category": 0,
     }
     return render(request, "women/index.html", context=data)
@@ -53,8 +55,17 @@ def about(request):
     return render(request, "women/about.html", data)
 
 
-def show_post(request, post_id):
-    return HttpResponse(f"Article with ID = {post_id}")
+def show_post(request, post_slug):
+    post = get_object_or_404(Women, slug=post_slug)
+
+    data = {
+        "title": post.title,
+        "menu": MENU,
+        "post": post,
+        "selected_category": 1,
+    }
+
+    return render(request, "women/post.html", data)
 
 
 def addpage(request):
