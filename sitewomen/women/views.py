@@ -10,37 +10,9 @@ MENU = [
     {"title": "Log in", "url_name": "login"},
 ]
 
-data_db = [
-    {
-        "id": 1,
-        "title": "Angelina Jolie",
-        "content": """<h1>Angelina Jolie</h1> (formerly Jolie Pitt) was born on June 4, 1975, in Los Angeles, California. She is an American film, television, and voice actress, film director, screenwriter, producer, model, and UN Goodwill Ambassador.
-                    She is an Academy Award winner, three-time Golden Globe winner (the first actress in history to win the award three years in a row), and two-time Screen Actors Guild Award winner.""",
-        "is_published": True,
-    },
-    {
-        "id": 2,
-        "title": "Margot Robbie",
-        "content": "Biography of Margot Robbie",
-        "is_published": False,
-    },
-    {
-        "id": 3,
-        "title": "Julia Roberts",
-        "content": "Biography of Julia Roberts",
-        "is_published": True,
-    },
-]
-
-cats_db = [
-    {"id": 1, "name": "Actresses"},
-    {"id": 2, "name": "Singers"},
-    {"id": 3, "name": "Athletes"},
-]
-
 
 def index(request):  # request - HttpRequest
-    posts = Women.objects.filter(is_published=1)
+    posts = Women.published.all()
     data = {
         "title": "Home Page",
         "menu": MENU,
@@ -81,10 +53,11 @@ def login(request):
 
 
 def show_category(request, cat_id):
+    posts = Women.objects.all()
     data = {
         "title": "Display by categories",
         "menu": MENU,
-        "posts": data_db,
+        "posts": posts,
         "selected_category_id": cat_id,
     }
     return render(request, "women/index.html", context=data)
