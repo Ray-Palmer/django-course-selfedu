@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, HttpResponseNotFound
-from .models import Women, Category
+from .models import Women, Category, TagPost
 
 
 MENU = [
@@ -13,12 +13,14 @@ MENU = [
 
 def index(request):  # request - HttpRequest
     posts = Women.published.all()
+
     data = {
         "title": "Home Page",
         "menu": MENU,
         "posts": posts,
-        "selected_category": 0,
+        "selected_category_id": 0,
     }
+
     return render(request, "women/index.html", context=data)
 
 
@@ -34,7 +36,7 @@ def show_post(request, post_slug):
         "title": post.title,
         "menu": MENU,
         "post": post,
-        "selected_category": 1,
+        "selected_category_id": 1,
     }
 
     return render(request, "women/post.html", data)
@@ -62,6 +64,21 @@ def show_category(request, cat_slug):
         "posts": posts,
         "selected_category_id": category.pk,
     }
+
+    return render(request, "women/index.html", context=data)
+
+
+def show_tag_postlist(request, tag_slug):
+    tag = get_object_or_404(TagPost, slug=tag_slug)
+    posts = tag.tags.filter(is_published=Women.Status.PUBLISHED)
+
+    data = {
+        "title": f"Tag: {tag.tag}",
+        "menu": MENU,
+        "posts": posts,
+        "selected_category_id": None,
+    }
+
     return render(request, "women/index.html", context=data)
 
 

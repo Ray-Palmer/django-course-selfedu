@@ -32,17 +32,20 @@
 <!-- Sidebar on the left -->
 	<td valign="top" class="left-chapters">
 	<ul id="leftchapters">
-		{% if selected_category_id == 0 or selected_category_id is None %}
+		{% if selected_category_id == 0 %}
 		<li class="selected">All categories</li>
 		{% else %}
 	    <li><a href="{% url 'home' %}">All categories</a></li>
 		{% endif %}
+		
 		{% show_categories selected_category_id %}
 
 		<li class="share">
 		<p>Our channel</p>
 		<a class="share-yt" href="https://www.youtube.com/" target="_blank" rel="nofollow"></a>
 		</li>
+
+		<li>{% show_all_tags %}</li>
 	</ul>
 </td>
 <!-- End of Sidebar -->
