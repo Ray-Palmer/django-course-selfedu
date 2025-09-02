@@ -31,15 +31,7 @@
 <tr>
 <!-- Sidebar on the left -->
 	<td valign="top" class="left-chapters">
-	<ul id="leftchapters">		
-		<!-- Example of simple_tag -->
-		{% comment %} {% getcats as categories %}
-		<li class="selected">All categories</li>
-		{% for cur_category in categories %}
-		<li><a href="{% url 'category' cur_category.id %}">{{ cur_category.name }}</a></li>
-		{% endfor %} {% endcomment %}
-		
-		<!-- Example of inclusion_tag -->
+	<ul id="leftchapters">
 		{% if selected_category_id == 0 or selected_category_id is None %}
 		<li class="selected">All categories</li>
 		{% else %}

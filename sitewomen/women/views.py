@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, HttpResponseNotFound
-from .models import Women
+from .models import Women, Category
 
 
 MENU = [
@@ -8,34 +8,6 @@ MENU = [
     {"title": "Add an article", "url_name": "add_page"},
     {"title": "Feedback", "url_name": "contact"},
     {"title": "Log in", "url_name": "login"},
-]
-
-data_db = [
-    {
-        "id": 1,
-        "title": "Angelina Jolie",
-        "content": """<h1>Angelina Jolie</h1> (formerly Jolie Pitt) was born on June 4, 1975, in Los Angeles, California. She is an American film, television, and voice actress, film director, screenwriter, producer, model, and UN Goodwill Ambassador.
-                    She is an Academy Award winner, three-time Golden Globe winner (the first actress in history to win the award three years in a row), and two-time Screen Actors Guild Award winner.""",
-        "is_published": True,
-    },
-    {
-        "id": 2,
-        "title": "Margot Robbie",
-        "content": "Biography of Margot Robbie",
-        "is_published": False,
-    },
-    {
-        "id": 3,
-        "title": "Julia Roberts",
-        "content": "Biography of Julia Roberts",
-        "is_published": True,
-    },
-]
-
-cats_db = [
-    {"id": 1, "name": "Actresses"},
-    {"id": 2, "name": "Singers"},
-    {"id": 3, "name": "Athletes"},
 ]
 
 
@@ -80,12 +52,15 @@ def login(request):
     return HttpResponse("Log In")
 
 
-def show_category(request, cat_id):
+def show_category(request, cat_slug):
+    category = get_object_or_404(Category, slug=cat_slug)
+    posts = Women.published.filter(cat_id=category.pk)
+
     data = {
-        "title": "Display by categories",
+        "title": f"Category: {category.name}",
         "menu": MENU,
-        "posts": data_db,
-        "selected_category_id": cat_id,
+        "posts": posts,
+        "selected_category_id": category.pk,
     }
     return render(request, "women/index.html", context=data)
 
