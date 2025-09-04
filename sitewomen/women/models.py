@@ -42,6 +42,8 @@ class Women(models.Model):
     class Meta:
         ordering = ["-time_create"]
         indexes = [models.Index(fields=["-time_create"])]
+        verbose_name = "Famous Woman"
+        verbose_name_plural = "Famous Women"
 
 
 class Category(models.Model):

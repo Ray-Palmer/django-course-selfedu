@@ -10,3 +10,6 @@ urlpatterns = [
 ] + debug_toolbar_urls()
 
 handler404 = page_not_found  # Will be called if none of the URL patterns match.
+
+admin.site.site_header = "Administration"
+admin.site.index_title = "Famous Women of the World"
