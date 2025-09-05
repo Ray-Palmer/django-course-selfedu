@@ -13,20 +13,36 @@ class Women(models.Model):
         PUBLISHED = 1, "Published"
 
     # DB Fields
-    title = models.CharField(max_length=255)
-    slug = models.SlugField(max_length=255, unique=True, db_index=True)
-    content = models.TextField(blank=True)
-    time_create = models.DateTimeField(auto_now_add=True)
-    time_update = models.DateTimeField(auto_now=True)
-    is_published = models.BooleanField(choices=Status.choices, default=Status.DRAFT)
-    cat = models.ForeignKey("Category", on_delete=models.PROTECT, related_name="posts")
-    tags = models.ManyToManyField("TagPost", blank=True, related_name="tags")
+    title = models.CharField(max_length=255, verbose_name="Title")
+    slug = models.SlugField(
+        max_length=255, unique=True, db_index=True, verbose_name="Slug"
+    )
+    content = models.TextField(blank=True, verbose_name="Text")
+    time_create = models.DateTimeField(auto_now_add=True, verbose_name="Creation Time")
+    time_update = models.DateTimeField(
+        auto_now=True, verbose_name="Last Modification Time"
+    )
+    is_published = models.BooleanField(
+        choices=tuple(map(lambda c: (bool(c[0]), c[1]), Status.choices)),
+        default=Status.DRAFT,
+        verbose_name="Status",
+    )
+    cat = models.ForeignKey(
+        "Category",
+        on_delete=models.PROTECT,
+        related_name="posts",
+        verbose_name="Categories",
+    )
+    tags = models.ManyToManyField(
+        "TagPost", blank=True, related_name="tags", verbose_name="Tags"
+    )
     husband = models.OneToOneField(
         "Husband",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="wife",
+        verbose_name="Husband",
     )
 
     # Managers
@@ -47,7 +63,7 @@ class Women(models.Model):
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=100, db_index=True)
+    name = models.CharField(max_length=100, db_index=True, verbose_name="Category")
     slug = models.SlugField(max_length=255, unique=True, db_index=True)
 
     def __str__(self):
@@ -55,6 +71,10 @@ class Category(models.Model):
 
     def get_absolute_url(self):
         return reverse("category", kwargs={"cat_slug": self.slug})
+
+    class Meta:
+        verbose_name = "Category"
+        verbose_name_plural = "Categories"
 
 
 class TagPost(models.Model):
