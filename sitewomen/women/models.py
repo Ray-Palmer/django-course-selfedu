@@ -62,11 +62,6 @@ class Women(models.Model):
         verbose_name = "Famous Woman"
         verbose_name_plural = "Famous Women"
 
-    # Or use prepopulated_fields attribute in admin.py file.
-    # def save(self, *args, **kwargs):
-    #     self.slug = slugify(self.title)
-    #     super().save(*args, **kwargs)
-
 
 class Category(models.Model):
     name = models.CharField(max_length=100, db_index=True, verbose_name="Category")
