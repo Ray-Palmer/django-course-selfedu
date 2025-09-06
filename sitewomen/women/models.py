@@ -1,5 +1,6 @@
 from django.db import models
 from django.urls import reverse
+from django.template.defaultfilters import slugify
 
 
 class PublishedManager(models.Manager):
@@ -60,6 +61,11 @@ class Women(models.Model):
         indexes = [models.Index(fields=["-time_create"])]
         verbose_name = "Famous Woman"
         verbose_name_plural = "Famous Women"
+
+    # Or use prepopulated_fields attribute in admin.py file.
+    # def save(self, *args, **kwargs):
+    #     self.slug = slugify(self.title)
+    #     super().save(*args, **kwargs)
 
 
 class Category(models.Model):

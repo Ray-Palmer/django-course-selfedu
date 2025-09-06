@@ -16,6 +16,14 @@ class MarriedFilter(admin.SimpleListFilter):
             return queryset.filter(husband__isnull=True)
 
 
+# prepopulated_fields - generates the specified attributes on the fly based on the values for a given attribute
+# filter_horizontal - allows you to make attributes with many-to-many relationships more readable
+# filter_vertical - same as the previous one, but stretches the attribute view in the admin panel vertically
+# readonly_fields - allows you to specify attributes that are read-only
+# fields - allows you to display only specified attributes in the admin panel form; the order in the collection is preserved in the admin panel
+# exclude - allows you to exclude fields from display in the admin panel form
+
+
 @admin.register(Women)
 class WomenAdmin(admin.ModelAdmin):
     list_display = ("title", "time_create", "is_published", "cat", "brief_info")
@@ -26,6 +34,14 @@ class WomenAdmin(admin.ModelAdmin):
     actions = ["set_published", "set_drafted"]
     search_fields = ["title__startswith", "cat__name"]
     list_filter = [MarriedFilter, "cat__name", "is_published"]
+    fields = ["title", "content", "slug", "cat", "husband", "tags"]
+    # fields or exclude. Any of them does the same thing.
+    # exclude = ["tags", "is_published"]
+    # we can't use this property with prepopulated_fields, because this field must be mutable
+    # readonly_fields = ["slug"]
+    prepopulated_fields = {"slug": ("title",)}
+    # filter_horizontal = ["tags"]
+    filter_vertical = ["tags"]
 
     @admin.display(description="Brief description", ordering="content")
     def brief_info(self, women: Women):
