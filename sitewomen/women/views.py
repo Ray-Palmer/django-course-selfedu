@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, HttpResponseNotFound
 from .models import Women, Category, TagPost
+from .forms import AddPostForm
 
 
 MENU = [
@@ -43,9 +44,15 @@ def show_post(request, post_slug):
 
 
 def addpage(request):
-    return render(
-        request, "women/addpage.html", {"menu": MENU, "title": "Add an article"}
-    )
+    if request.method == "POST":
+        form = AddPostForm(request.POST)
+        if form.is_valid():
+            print(form.cleaned_data)
+    else:
+        form = AddPostForm()
+        
+    data = {"menu": MENU, "title": "Add an article", "form": form}
+    return render(request, "women/addpage.html", data)
 
 
 def contact(request):
