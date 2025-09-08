@@ -43,7 +43,9 @@ def show_post(request, post_slug):
 
 
 def addpage(request):
-    return HttpResponse("Add an article")
+    return render(
+        request, "women/addpage.html", {"menu": MENU, "title": "Add an article"}
+    )
 
 
 def contact(request):
