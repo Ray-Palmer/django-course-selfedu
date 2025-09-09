@@ -1,6 +1,7 @@
 from django.db import models
 from django.urls import reverse
 from django.template.defaultfilters import slugify
+from django.core.validators import MinLengthValidator, MaxLengthValidator
 
 
 class PublishedManager(models.Manager):
@@ -16,7 +17,14 @@ class Women(models.Model):
     # DB Fields
     title = models.CharField(max_length=255, verbose_name="Title")
     slug = models.SlugField(
-        max_length=255, unique=True, db_index=True, verbose_name="Slug"
+        max_length=255,
+        unique=True,
+        db_index=True,
+        verbose_name="Slug",
+        validators=[
+            MinLengthValidator(5, message="Slug must be at least 5 symbols!"),
+            MaxLengthValidator(100, message="Too many symbols. Max is 100."),
+        ],
     )
     content = models.TextField(blank=True, verbose_name="Text")
     time_create = models.DateTimeField(auto_now_add=True, verbose_name="Creation Time")
