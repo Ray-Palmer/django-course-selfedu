@@ -50,3 +50,10 @@ class AddPostForm(forms.ModelForm):
         if len(title) > 50:
             raise ValidationError("The title is too long. Max length is 50 sybmols.")
         return title
+
+
+class UploadFileForm(forms.Form):
+    # file = forms.FileField(label="File")
+    # To use ImageField we need to install Pillow module, that will be used automatically by Django
+    # This field is used for images specifically
+    file = forms.ImageField(label="File")

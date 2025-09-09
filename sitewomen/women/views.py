@@ -1,7 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, HttpResponseNotFound
 from .models import Women, Category, TagPost
-from .forms import AddPostForm
+from .forms import AddPostForm, UploadFileForm
+from time import strftime
 
 
 MENU = [
@@ -25,8 +26,23 @@ def index(request):  # request - HttpRequest
     return render(request, "women/index.html", context=data)
 
 
+def handle_uploaded_file(f):
+    with open(
+        f"uploads/{strftime("%Y_%m_%d_at_%H-%M-%S")}_{f.name}", "wb+"
+    ) as destination:
+        for chunk in f.chunks():
+            destination.write(chunk)
+
+
 def about(request):
-    data = {"title": "About", "menu": MENU}
+    if request.method == "POST":
+        form = UploadFileForm(request.POST, request.FILES)
+        if form.is_valid():
+            handle_uploaded_file(form.cleaned_data["file"])
+    else:
+        form = UploadFileForm()
+
+    data = {"title": "About", "menu": MENU, "form": form}
     return render(request, "women/about.html", data)
 
 
