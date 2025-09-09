@@ -1,4 +1,4 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, HttpResponseNotFound
 from .models import Women, Category, TagPost
 from .forms import AddPostForm
@@ -47,10 +47,14 @@ def addpage(request):
     if request.method == "POST":
         form = AddPostForm(request.POST)
         if form.is_valid():
-            print(form.cleaned_data)
+            try:
+                Women.objects.create(**form.cleaned_data)
+                return redirect("home")
+            except:
+                form.add_error(None, "Error adding new post")
     else:
         form = AddPostForm()
-        
+
     data = {"menu": MENU, "title": "Add an article", "form": form}
     return render(request, "women/addpage.html", data)
 

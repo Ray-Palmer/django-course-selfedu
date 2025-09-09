@@ -4,7 +4,11 @@
 <h1>{{ title }}</h1>
 <form action="" method="POST">
     {% csrf_token %}
-    {{ form.as_p }}
+    <div class="form-error">{{ form.non_field_errors }}</div>
+    {% for form_field_name in form %}
+        <p><label class="form-label" for="{{ form_field_name.id_for_label }}">{{ form_field_name.label }}</label>{{ form_field_name }}</p>
+        <div ckass="form-error">{{ form_field_name.errors }}</div>
+    {% endfor %}
     <p><button type="submit">Submit</button></p>
 </form>
 {% endblock %}
