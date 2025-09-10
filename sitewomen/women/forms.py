@@ -38,7 +38,7 @@ class AddPostForm(forms.ModelForm):
     class Meta:
         model = Women
         # fields = "__all__"  # all fields
-        fields = ["title", "slug", "content", "is_published", "cat", "husband", "tags"]
+        fields = ["title", "slug", "content", "photo", "is_published", "cat", "husband", "tags"]
         widgets = {
             "title": forms.TextInput(attrs={"class": "form-input"}),
             "content": forms.Textarea(attrs={"cols": 50, "rows": 5}),
@@ -53,7 +53,4 @@ class AddPostForm(forms.ModelForm):
 
 
 class UploadFileForm(forms.Form):
-    # file = forms.FileField(label="File")
-    # To use ImageField we need to install Pillow module, that will be used automatically by Django
-    # This field is used for images specifically
     file = forms.ImageField(label="File")

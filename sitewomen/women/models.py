@@ -26,6 +26,13 @@ class Women(models.Model):
             MaxLengthValidator(100, message="Too many symbols. Max is 100."),
         ],
     )
+    photo = models.ImageField(
+        upload_to="photos/%Y/%m/%d/",
+        default=None,
+        blank=True,
+        null=True,
+        verbose_name="Photo",
+    )
     content = models.TextField(blank=True, verbose_name="Text")
     time_create = models.DateTimeField(auto_now_add=True, verbose_name="Creation Time")
     time_update = models.DateTimeField(
@@ -104,3 +111,7 @@ class Husband(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class UploadFiles(models.Model):
+    file = models.FileField(upload_to="uploads_model/")
