@@ -1,4 +1,5 @@
 from django.contrib import admin, messages
+from django.utils.safestring import mark_safe
 from .models import Women, Category
 
 
@@ -18,7 +19,18 @@ class MarriedFilter(admin.SimpleListFilter):
 
 @admin.register(Women)
 class WomenAdmin(admin.ModelAdmin):
-    list_display = ("title", "time_create", "is_published", "cat", "brief_info")
+    fields = [
+        "title",
+        "content",
+        "photo",
+        "post_photo",
+        "slug",
+        "cat",
+        "husband",
+        "tags",
+    ]
+    list_display = ("title", "post_photo", "time_create", "is_published", "cat")
+    readonly_fields = ["post_photo"]
     list_display_links = ("title",)
     ordering = ["-time_create", "title"]
     list_editable = ["is_published"]
@@ -26,13 +38,16 @@ class WomenAdmin(admin.ModelAdmin):
     actions = ["set_published", "set_drafted"]
     search_fields = ["title__startswith", "cat__name"]
     list_filter = [MarriedFilter, "cat__name", "is_published"]
-    fields = ["title", "content", "slug", "cat", "husband", "tags"]
     prepopulated_fields = {"slug": ("title",)}
     filter_horizontal = ["tags"]
+    save_on_top = True
 
-    @admin.display(description="Brief description", ordering="content")
-    def brief_info(self, women: Women):
-        return f"Text contains {len(women.content)} symbols."
+    @admin.display(description="Current photo")
+    def post_photo(self, women: Women):
+        if women.photo:
+            return mark_safe(f"<img src='{women.photo.url}' width=50>")
+        else:
+            return "No Photo"
 
     @admin.action(description="Change status to published")
     def set_published(self, request, queryset):
