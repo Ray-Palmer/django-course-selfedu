@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, HttpResponseNotFound
 from django.views import View
-from django.views.generic import TemplateView
+from django.views.generic import ListView
 from .models import *
 from .forms import AddPostForm, UploadFileForm
 
@@ -14,35 +14,35 @@ MENU = [
 ]
 
 
-def index(request):  # request - HttpRequest
-    posts = Women.published.all().select_related("cat")
+# def index(request):  # request - HttpRequest
+#     posts = Women.published.all().select_related("cat")
 
-    data = {
-        "title": "Home Page",
-        "menu": MENU,
-        "posts": posts,
-        "selected_category_id": 0,
-    }
+#     data = {
+#         "title": "Home Page",
+#         "menu": MENU,
+#         "posts": posts,
+#         "selected_category_id": 0,
+#     }
 
-    return render(request, "women/index.html", context=data)
+#     return render(request, "women/index.html", context=data)
 
 
-class WomenHome(TemplateView):
+class WomenHome(ListView):
+    # model = Women  # To link DB
     template_name = "women/index.html"
+    context_object_name = "posts"
     extra_context = {
         "title": "Home Page",
         "menu": MENU,
-        "posts": Women.published.all().select_related("cat"),
         "selected_category_id": 0,
     }
 
-    # def get_context_data(self, **kwargs):
-    #     context = super().get_context_data(**kwargs)
-    #     context["title"] = "Home Page"
-    #     context["menu"] = MENU
-    #     context["posts"] = Women.published.all().select_related("cat")
-    #     context["selected_category_id"] = int(self.request.GET.get("cat_id", 0))
-    #     return context
+    def get_queryset(self):
+        """
+        Instead of using model = Women field, because we can't sort posts when
+        using attribute model.
+        """
+        return Women.published.all().select_related("cat")
 
 
 def about(request):
@@ -71,17 +71,17 @@ def show_post(request, post_slug):
     return render(request, "women/post.html", data)
 
 
-def addpage(request):
-    if request.method == "POST":
-        form = AddPostForm(request.POST, request.FILES)
-        if form.is_valid():
-            form.save()
-            return redirect("home")
-    else:
-        form = AddPostForm()
+# def addpage(request):
+#     if request.method == "POST":
+#         form = AddPostForm(request.POST, request.FILES)
+#         if form.is_valid():
+#             form.save()
+#             return redirect("home")
+#     else:
+#         form = AddPostForm()
 
-    data = {"menu": MENU, "title": "Add an article", "form": form}
-    return render(request, "women/addpage.html", data)
+#     data = {"menu": MENU, "title": "Add an article", "form": form}
+#     return render(request, "women/addpage.html", data)
 
 
 class AddPage(View):
@@ -107,32 +107,80 @@ def login(request):
     return HttpResponse("Log In")
 
 
-def show_category(request, cat_slug):
-    category = get_object_or_404(Category, slug=cat_slug)
-    posts = Women.published.filter(cat_id=category.pk).select_related("cat")
+# def show_category(request, cat_slug):
+#     category = get_object_or_404(Category, slug=cat_slug)
+#     posts = Women.published.filter(cat_id=category.pk).select_related("cat")
 
-    data = {
-        "title": f"Category: {category.name}",
-        "menu": MENU,
-        "posts": posts,
-        "selected_category_id": category.pk,
-    }
+#     data = {
+#         "title": f"Category: {category.name}",
+#         "menu": MENU,
+#         "posts": posts,
+#         "selected_category_id": category.pk,
+#     }
 
-    return render(request, "women/index.html", context=data)
+#     return render(request, "women/index.html", context=data)
 
 
-def show_tag_postlist(request, tag_slug):
-    tag = get_object_or_404(TagPost, slug=tag_slug)
-    posts = tag.tags.filter(is_published=Women.Status.PUBLISHED).select_related("cat")
+class WomenCategory(ListView):
+    template_name = "women/index.html"
+    context_object_name = "posts"
+    allow_empty = False  # raise Error page_not_found if no result was returned
 
-    data = {
-        "title": f"Tag: {tag.tag}",
-        "menu": MENU,
-        "posts": posts,
-        "selected_category_id": None,
-    }
+    def get_queryset(self):
+        return Women.published.filter(cat__slug=self.kwargs["cat_slug"]).select_related(
+            "cat"
+        )
 
-    return render(request, "women/index.html", context=data)
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        category = context["posts"][0].cat
+        context["title"] = "Category - " + category.name
+        context["menu"] = MENU
+        context["selected_category_id"] = category.pk
+        return context
+
+
+# def show_tag_postlist(request, tag_slug):
+#     tag = get_object_or_404(TagPost, slug=tag_slug)
+#     posts = tag.tags.filter(is_published=Women.Status.PUBLISHED).select_related("cat")
+
+#     data = {
+#         "title": f"Tag: {tag.tag}",
+#         "menu": MENU,
+#         "posts": posts,
+#         "selected_category_id": None,
+#     }
+
+#     return render(request, "women/index.html", context=data)
+
+
+class ShowTagPostList(ListView):
+    template_name = "women/index.html"  # Define the template.
+    context_object_name = "posts"  # Define a name to use in templates.
+    allow_empty = False  # Prohibit empty lists
+
+    def get_queryset(self):
+        """
+        We override the get_queryset method while saving the TagPost object using the
+        tag slug received in kwargs. This queryset stores a collection of all Women
+        objects associated with this tag.
+        """
+        self.tag = get_object_or_404(TagPost, slug=self.kwargs["tag_slug"])
+        return self.tag.tags.filter(is_published=Women.Status.PUBLISHED).select_related(
+            "cat"
+        )
+
+    def get_context_data(self, **kwargs):
+        """
+        We override the get_context_data method, first calling it from the parent
+        class and storing it in the context variable. Next, we add a few more key-value
+        pairs to our context dictionary.
+        """
+        context = super().get_context_data(**kwargs)
+        context["title"] = "Posts with tag - " + self.tag.tag
+        context["menu"] = MENU
+        context["selected_category_id"] = Women.Status.DRAFT
+        return context
 
 
 def page_not_found(request, exception):
