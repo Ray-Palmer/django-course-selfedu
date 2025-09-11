@@ -1,8 +1,9 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, HttpResponseNotFound
+from django.views import View
+from django.views.generic import TemplateView
 from .models import *
 from .forms import AddPostForm, UploadFileForm
-from time import strftime
 
 
 MENU = [
@@ -24,6 +25,24 @@ def index(request):  # request - HttpRequest
     }
 
     return render(request, "women/index.html", context=data)
+
+
+class WomenHome(TemplateView):
+    template_name = "women/index.html"
+    extra_context = {
+        "title": "Home Page",
+        "menu": MENU,
+        "posts": Women.published.all().select_related("cat"),
+        "selected_category_id": 0,
+    }
+
+    # def get_context_data(self, **kwargs):
+    #     context = super().get_context_data(**kwargs)
+    #     context["title"] = "Home Page"
+    #     context["menu"] = MENU
+    #     context["posts"] = Women.published.all().select_related("cat")
+    #     context["selected_category_id"] = int(self.request.GET.get("cat_id", 0))
+    #     return context
 
 
 def about(request):
@@ -63,6 +82,21 @@ def addpage(request):
 
     data = {"menu": MENU, "title": "Add an article", "form": form}
     return render(request, "women/addpage.html", data)
+
+
+class AddPage(View):
+    def get(self, request):
+        form = AddPostForm()
+        data = {"menu": MENU, "title": "Add an article", "form": form}
+        return render(request, "women/addpage.html", data)
+
+    def post(self, request):
+        form = AddPostForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect("home")
+        data = {"menu": MENU, "title": "Add an article", "form": form}
+        return render(request, "women/addpage.html", data)
 
 
 def contact(request):
