@@ -1,7 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, HttpResponseNotFound
 from django.views import View
-from django.views.generic import ListView, DetailView
+from django.views.generic import ListView, DetailView, FormView
+from django.urls import reverse, reverse_lazy
 from .models import *
 from .forms import AddPostForm, UploadFileForm
 
@@ -100,19 +101,32 @@ class ShowPost(DetailView):
 #     return render(request, "women/addpage.html", data)
 
 
-class AddPage(View):
-    def get(self, request):
-        form = AddPostForm()
-        data = {"menu": MENU, "title": "Add an article", "form": form}
-        return render(request, "women/addpage.html", data)
+# class AddPage(View):
+#     def get(self, request):
+#         form = AddPostForm()
+#         data = {"menu": MENU, "title": "Add an article", "form": form}
+#         return render(request, "women/addpage.html", data)
 
-    def post(self, request):
-        form = AddPostForm(request.POST, request.FILES)
-        if form.is_valid():
-            form.save()
-            return redirect("home")
-        data = {"menu": MENU, "title": "Add an article", "form": form}
-        return render(request, "women/addpage.html", data)
+#     def post(self, request):
+#         form = AddPostForm(request.POST, request.FILES)
+#         if form.is_valid():
+#             form.save()
+#             return redirect("home")
+#         data = {"menu": MENU, "title": "Add an article", "form": form}
+#         return render(request, "women/addpage.html", data)
+
+
+class AddPage(FormView):
+    form_class = AddPostForm
+    template_name = "women/addpage.html"
+    success_url = reverse_lazy("home")
+    extra_context = {"menu": MENU, "title": "Add an article"}
+
+    def form_valid(self, form):
+        # This method is called when valid form data has been POSTed.
+        # It should return an HttpResponse.
+        form.save()
+        return super().form_valid(form)
 
 
 def contact(request):
