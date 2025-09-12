@@ -1,7 +1,14 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, HttpResponseNotFound
 from django.views import View
-from django.views.generic import ListView, DetailView, FormView
+from django.views.generic import (
+    ListView,
+    DetailView,
+    FormView,
+    CreateView,
+    UpdateView,
+    DeleteView,
+)
 from django.urls import reverse, reverse_lazy
 from .models import *
 from .forms import AddPostForm, UploadFileForm
@@ -116,17 +123,41 @@ class ShowPost(DetailView):
 #         return render(request, "women/addpage.html", data)
 
 
-class AddPage(FormView):
-    form_class = AddPostForm
+# class AddPage(FormView):
+#     form_class = AddPostForm
+#     template_name = "women/addpage.html"
+#     success_url = reverse_lazy("home")
+#     extra_context = {"menu": MENU, "title": "Add an article"}
+
+#     def form_valid(self, form):
+#         # This method is called when valid form data has been POSTed.
+#         # It should return an HttpResponse.
+#         form.save()
+#         return super().form_valid(form)
+
+
+class AddPage(CreateView):
+    form_class = AddPostForm  # instead of using model and fields.
+    # model = Women
+    # fields = "__all__"
     template_name = "women/addpage.html"
-    success_url = reverse_lazy("home")
     extra_context = {"menu": MENU, "title": "Add an article"}
 
-    def form_valid(self, form):
-        # This method is called when valid form data has been POSTed.
-        # It should return an HttpResponse.
-        form.save()
-        return super().form_valid(form)
+
+class UpdatePage(UpdateView):
+    model = Women
+    # form_class = AddPostForm  # or use fields = [...] to manually select fields
+    fields = ["title", "content", "photo", "is_published", "cat"]
+    template_name = "women/addpage.html"
+    success_url = reverse_lazy("home")
+    extra_context = {"menu": MENU, "title": "Edit an article"}
+
+
+class DeletePage(DeleteView):
+    model = Women
+    template_name = "women/deletepage.html"
+    success_url = reverse_lazy("home")
+    extra_context = {"menu": MENU, "title": "Delete an article"}
 
 
 def contact(request):
