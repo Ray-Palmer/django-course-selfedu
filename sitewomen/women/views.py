@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, HttpResponseNotFound
 from django.views import View
-from django.views.generic import ListView
+from django.views.generic import ListView, DetailView
 from .models import *
 from .forms import AddPostForm, UploadFileForm
 
@@ -58,17 +58,33 @@ def about(request):
     return render(request, "women/about.html", data)
 
 
-def show_post(request, post_slug):
-    post = get_object_or_404(Women, slug=post_slug)
+# def show_post(request, post_slug):
+#     post = get_object_or_404(Women, slug=post_slug)
 
-    data = {
-        "title": post.title,
-        "menu": MENU,
-        "post": post,
-        "selected_category_id": 1,
-    }
+#     data = {
+#         "title": post.title,
+#         "menu": MENU,
+#         "post": post,
+#         "selected_category_id": 1,
+#     }
 
-    return render(request, "women/post.html", data)
+#     return render(request, "women/post.html", data)
+
+
+class ShowPost(DetailView):
+    # model = Women
+    template_name = "women/post.html"
+    slug_url_kwarg = "post_slug"
+    context_object_name = "post"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["title"] = context["post"].title
+        context["menu"] = MENU
+        return context
+
+    def get_object(self, queryset=None):
+        return get_object_or_404(Women.published, slug=self.kwargs[self.slug_url_kwarg])
 
 
 # def addpage(request):
@@ -160,26 +176,16 @@ class ShowTagPostList(ListView):
     allow_empty = False  # Prohibit empty lists
 
     def get_queryset(self):
-        """
-        We override the get_queryset method while saving the TagPost object using the
-        tag slug received in kwargs. This queryset stores a collection of all Women
-        objects associated with this tag.
-        """
-        self.tag = get_object_or_404(TagPost, slug=self.kwargs["tag_slug"])
-        return self.tag.tags.filter(is_published=Women.Status.PUBLISHED).select_related(
-            "cat"
-        )
+        return Women.published.filter(
+            tags__slug=self.kwargs["tag_slug"]
+        ).select_related("cat")
 
     def get_context_data(self, **kwargs):
-        """
-        We override the get_context_data method, first calling it from the parent
-        class and storing it in the context variable. Next, we add a few more key-value
-        pairs to our context dictionary.
-        """
         context = super().get_context_data(**kwargs)
-        context["title"] = "Posts with tag - " + self.tag.tag
+        tag = TagPost.objects.get(slug=self.kwargs["tag_slug"])
+        context["title"] = "Posts with tag - " + tag.tag
         context["menu"] = MENU
-        context["selected_category_id"] = Women.Status.DRAFT
+        context["selected_category_id"] = None
         return context
 
 
