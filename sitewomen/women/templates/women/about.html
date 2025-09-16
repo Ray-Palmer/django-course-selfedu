@@ -2,9 +2,17 @@
 
 {% block content %}
 <h1>{{ title }}</h1>
-<form action="" method="POST" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <p><button type="submit">Submit</button></p>
-</form>
+{% for item in page_object %}
+  <p>{{ item.pk }}: {{ item.title }}</p>
+{% endfor %}
+
+<nav>
+  <ul>
+    {% for page_number in page_object.paginator.page_range %}
+      <li>
+        <a href="?page={{ page_number }}">{{ page_number }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>
 {% endblock %}

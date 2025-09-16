@@ -8,6 +8,7 @@ from django.views.generic import (
     DeleteView,
 )
 from django.urls import reverse, reverse_lazy
+from django.core.paginator import Paginator
 from .models import *
 from .forms import AddPostForm, UploadFileForm
 from .utils import DataMixin
@@ -24,15 +25,13 @@ class WomenHome(DataMixin, ListView):
 
 
 def about(request):
-    if request.method == "POST":
-        form = UploadFileForm(request.POST, request.FILES)
-        if form.is_valid():
-            fp = UploadFiles(file=form.cleaned_data["file"])
-            fp.save()
-    else:
-        form = UploadFileForm()
-
-    data = {"title": "About", "form": form}
+    actresses_list = Women.published.all()
+    paginator = Paginator(actresses_list, 3)
+    
+    page_number = request.GET.get("page")
+    page_object = paginator.get_page(page_number)
+    
+    data = {"title": "About", "page_object": page_object}
     return render(request, "women/about.html", data)
 
 
