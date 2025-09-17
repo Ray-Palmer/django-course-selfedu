@@ -10,7 +10,7 @@ from django.views.generic import (
 from django.urls import reverse, reverse_lazy
 from django.core.paginator import Paginator
 from .models import *
-from .forms import AddPostForm, UploadFileForm
+from .forms import AddPostForm
 from .utils import DataMixin
 
 
@@ -27,10 +27,10 @@ class WomenHome(DataMixin, ListView):
 def about(request):
     actresses_list = Women.published.all()
     paginator = Paginator(actresses_list, 3)
-    
+
     page_number = request.GET.get("page")
     page_object = paginator.get_page(page_number)
-    
+
     data = {"title": "About", "page_object": page_object}
     return render(request, "women/about.html", data)
 
