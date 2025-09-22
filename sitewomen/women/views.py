@@ -56,7 +56,6 @@ class AddPage(LoginRequiredMixin, DataMixin, CreateView):
     form_class = AddPostForm
     template_name = "women/addpage.html"
     title_of_page = "Add an article"
-    # login_url = "/admin/"
 
     def form_valid(self, form):
         post = form.save(commit=False)  # commit=False - don't save post to DB
