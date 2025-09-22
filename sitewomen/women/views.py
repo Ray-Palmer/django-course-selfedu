@@ -9,6 +9,9 @@ from django.views.generic import (
 )
 from django.urls import reverse, reverse_lazy
 from django.core.paginator import Paginator
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+
 from .models import *
 from .forms import AddPostForm
 from .utils import DataMixin
@@ -24,6 +27,7 @@ class WomenHome(DataMixin, ListView):
         return Women.published.all().select_related("cat")
 
 
+@login_required
 def about(request):
     actresses_list = Women.published.all()
     paginator = Paginator(actresses_list, 3)
@@ -48,10 +52,16 @@ class ShowPost(DataMixin, DetailView):
         return get_object_or_404(Women.published, slug=self.kwargs[self.slug_url_kwarg])
 
 
-class AddPage(DataMixin, CreateView):
+class AddPage(LoginRequiredMixin, DataMixin, CreateView):
     form_class = AddPostForm
     template_name = "women/addpage.html"
     title_of_page = "Add an article"
+    # login_url = "/admin/"
+
+    def form_valid(self, form):
+        post = form.save(commit=False)  # commit=False - don't save post to DB
+        post.author = self.request.user  # add an author for the post.
+        return super().form_valid(form)  # save post to DB now
 
 
 class UpdatePage(DataMixin, UpdateView):

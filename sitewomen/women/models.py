@@ -2,6 +2,7 @@ from django.db import models
 from django.urls import reverse
 from django.template.defaultfilters import slugify
 from django.core.validators import MinLengthValidator, MaxLengthValidator
+from django.contrib.auth import get_user_model
 
 
 class PublishedManager(models.Manager):
@@ -59,6 +60,13 @@ class Women(models.Model):
         blank=True,
         related_name="wife",
         verbose_name="Husband",
+    )
+    author = models.ForeignKey(
+        get_user_model(),
+        on_delete=models.SET_NULL,
+        related_name="posts",
+        null=True,
+        default=None,
     )
 
     # Managers
