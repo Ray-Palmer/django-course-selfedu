@@ -563,3 +563,19 @@ ul.lang-list li a:hover {
 .list-pages .page-num-selected:hover {
   box-shadow: none;
 }
+
+.logoutForm {
+  display: inline-block;
+}
+
+.logoutForm button {
+  background-color: #3f4137;
+  font-size: 18px;
+  color: #fdc073;
+  border: none;
+  cursor: pointer;
+}
+
+.logoutForm button:hover {
+  color: #fda83d;
+}

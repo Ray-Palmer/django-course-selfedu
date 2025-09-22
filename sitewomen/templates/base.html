@@ -31,14 +31,19 @@
               {% for menu_item in mainmenu %}
                 <li><a href="{% url menu_item.url_name %}">{{ menu_item.title }}</a></li>
               {% endfor %}
-			  {% if user.is_authenticated %}
-			    <li class="last">{{ user.username }} | <a href="{% url 'users:logout' %}">Log Out</a></li>
-			  {% else %} 
-			    <li class="last"><a href="{% url 'users:login' %}">Log In</a> | <a href="#">Sing Up</a></li>
-			  {% endif %}
-            </ul>
-            <div class="clear"></div>
-          </div>
+              {% if user.is_authenticated %}
+                <li class="last">{{ user.username }} |
+                <form class="logoutForm" method="post" action="{% url 'users:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit">Log Out</button>
+                </form>
+                </li>
+              {% else %} 
+                <li class="last"><a href="{% url 'users:login' %}">Log In</a> | <a href="#">Sing Up</a></li>
+              {% endif %}
+                  </ul>
+                  <div class="clear"></div>
+                </div>
           {% endblock mainmenu %}
 
           <table
