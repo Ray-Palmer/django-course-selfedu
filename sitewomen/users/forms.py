@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth import get_user_model
 
 
@@ -16,11 +16,16 @@ class LoginUserForm(AuthenticationForm):
         fields = ["username", "password"]
 
 
-class RegisterUserForm(forms.ModelForm):
-    username = forms.CharField(label="Username")
-    password = forms.CharField(label="Password", widget=forms.PasswordInput())
-    confirm_password = forms.CharField(
-        label="Confirm Password", widget=forms.PasswordInput()
+class RegisterUserForm(UserCreationForm):
+    username = forms.CharField(
+        label="Username", widget=forms.TextInput(attrs={"class": "form-input"})
+    )
+    password1 = forms.CharField(
+        label="Password", widget=forms.PasswordInput(attrs={"class": "form-input"})
+    )
+    password2 = forms.CharField(
+        label="Confirm Password",
+        widget=forms.PasswordInput(attrs={"class": "form-input"}),
     )
 
     class Meta:
@@ -30,20 +35,19 @@ class RegisterUserForm(forms.ModelForm):
             "email",
             "first_name",
             "last_name",
-            "password",
-            "confirm_password",
+            "password1",
+            "password2",
         ]
         labels = {
             "email": "Email",
             "first_name": "First Name",
             "last_name": "Last Name",
         }
-
-    def clean_confirm_password(self):
-        cd = self.cleaned_data
-        if cd["password"] != cd["confirm_password"]:
-            raise forms.ValidationError("The passwords you entered do not match!")
-        return cd["password"]
+        widgets = {
+            "email": forms.TextInput(attrs={"class": "form-input"}),
+            "first_name": forms.TextInput(attrs={"class": "form-input"}),
+            "last_name": forms.TextInput(attrs={"class": "form-input"}),
+        }
 
     def clean_email(self):
         email = self.cleaned_data["email"]
