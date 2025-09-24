@@ -12,5 +12,6 @@
     <div class="form-error">{{ form_field_name.errors }}</div>
   {% endfor %}
   <p><button type="submit">Login</button></p>
+  <p><a href="{% url 'users:password_reset' %}">Forgot password?</a></p>
 </form>
 {% endblock %}
