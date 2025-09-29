@@ -6,6 +6,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth import get_user_model
 
 from .forms import *
+from sitewomen.settings import DEFAULT_USER_IMAGE
 
 
 class LoginUser(LoginView):
@@ -25,7 +26,7 @@ class ProfileUser(LoginRequiredMixin, UpdateView):
     model = get_user_model()
     form_class = ProfileUserForm
     template_name = "users/profile.html"
-    extra_context = {"title": "Profile"}
+    extra_context = {"title": "Profile", "default_image": DEFAULT_USER_IMAGE}
 
     def get_success_url(self):
         return reverse_lazy("users:profile")

@@ -6,6 +6,8 @@ from django.contrib.auth.forms import (
 )
 from django.contrib.auth import get_user_model
 
+import datetime
+
 
 class LoginUserForm(AuthenticationForm):
     username = forms.CharField(
@@ -73,12 +75,20 @@ class ProfileUserForm(forms.ModelForm):
         label="Email",
         widget=forms.TextInput(attrs={"class": "form-input"}),
     )
+    this_year = datetime.date.today().year
+    date_of_birth = forms.DateField(
+        widget=forms.SelectDateWidget(
+            years=tuple(range(this_year - 100, this_year - 5))
+        )
+    )
 
     class Meta:
         model = get_user_model()
         fields = [
+            "photo",
             "username",
             "email",
+            "date_of_birth",
             "first_name",
             "last_name",
         ]
