@@ -22,4 +22,9 @@
 {% endif %}
 
 {{ post.content|linebreaks }}
+
+<br>
+{% if perms.women.change_women %}
+    <p><a class="edit_btn" href="{% url 'edit_page' post.slug %}">Edit Post</a></p>
+{% endif %}
 {% endblock content %}

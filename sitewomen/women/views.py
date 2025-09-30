@@ -10,7 +10,8 @@ from django.views.generic import (
 from django.urls import reverse, reverse_lazy
 from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.decorators import permission_required
 
 from .models import *
 from .forms import AddPostForm
@@ -52,10 +53,11 @@ class ShowPost(DataMixin, DetailView):
         return get_object_or_404(Women.published, slug=self.kwargs[self.slug_url_kwarg])
 
 
-class AddPage(LoginRequiredMixin, DataMixin, CreateView):
+class AddPage(PermissionRequiredMixin, LoginRequiredMixin, DataMixin, CreateView):
     form_class = AddPostForm
     template_name = "women/addpage.html"
     title_of_page = "Add an article"
+    permission_required = "women.add_women"  # <application>.<action>_<DB>
 
     def form_valid(self, form):
         post = form.save(commit=False)  # commit=False - don't save post to DB
@@ -63,12 +65,13 @@ class AddPage(LoginRequiredMixin, DataMixin, CreateView):
         return super().form_valid(form)  # save post to DB now
 
 
-class UpdatePage(DataMixin, UpdateView):
+class UpdatePage(PermissionRequiredMixin, DataMixin, UpdateView):
     model = Women
     fields = ["title", "content", "photo", "is_published", "cat"]
     template_name = "women/addpage.html"
     success_url = reverse_lazy("home")
     title_of_page = "Edit an article"
+    permission_required = "women.change_women"
 
 
 class DeletePage(DataMixin, DeleteView):
@@ -78,6 +81,7 @@ class DeletePage(DataMixin, DeleteView):
     title_of_page = "Delete an article"
 
 
+@permission_required(perm="women.view_women", raise_exception=True)
 def contact(request):
     return HttpResponse("Contact us")
 

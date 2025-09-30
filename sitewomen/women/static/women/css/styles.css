@@ -1,6 +1,6 @@
 html,
 body {
-  font-family: "Arial";
+  font-family: Arial;
   margin: 0;
   padding: 0;
   height: 100%;
@@ -578,4 +578,20 @@ ul.lang-list li a:hover {
 
 .logoutForm button:hover {
   color: #fda83d;
+}
+
+.edit_btn {
+  font-family: Arial;
+  font-size: 18px;
+  background-color: rgb(72, 72, 255);
+  color: white;
+  padding: 6px 12px;
+  transition: background-color 0.15s;
+}
+
+.edit_btn:hover {
+  text-decoration: none;
+  color: rgb(72, 72, 255);
+  background-color: white;
+  border: 1px solid rgb(72, 72, 255);
 }
